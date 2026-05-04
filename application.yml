@@ -1,0 +1,85 @@
+system:
+  version: 1.0.0
+  router-prefix: "api"
+  addr: 8090
+  gin-mode: "release"
+redis:
+  addr: redis-server:6379
+  password: "J4G=bzbG"
+  db: 0
+  useCluster: false
+  clusterAddrs:
+    - 172.21.0.3:7000
+    - 172.21.0.4:7001
+    - 172.21.0.2:7002
+clickhouse:
+  addr: "ch-server:9000"
+  database: "sync-hub"
+  username: "sync-hub"
+  password: "J4G=bzbG"
+  useTLS: false
+  options:
+    - "max_execution_time=60"
+  table-universal-record: "universal_record"
+  table-device-fingerprint: "device_fingerprint"
+  table-attribution-record: "attribution_record"
+  table-debug-record: "debug_record"
+  batch-size: 1000
+  flush-interval: 3
+ip-db-path: "./ipdb/ipipfree.ipdb"
+
+rules:
+  - field: DeviceModel
+    weight: 0.30
+    matchType: exact_case_insensitive
+
+  - field: DeviceBrand
+    weight: 0.10
+    matchType: exact_case_insensitive
+
+  - field: CPUArch
+    weight: 0.08
+    matchType: exact_case_insensitive
+
+  - field: CPUCores
+    weight: 0.07
+    matchType: exact
+
+  - field: RAM
+    weight: 0.08
+    matchType: numeric_tolerance
+    tolerance: 512
+
+  - field: Storage
+    weight: 0.05
+    matchType: numeric_tolerance
+    tolerance: 10
+
+  - field: OSVersion
+    weight: 0.05
+    matchType: os_version_major
+
+  - field: AppVersion
+    weight: 0.04
+    matchType: app_version_prefix
+
+  - field: IP
+    weight: 0.08
+    matchType: subnet_24
+
+  - field: UserAgentHash
+    weight: 0.15
+    matchType: exact
+
+  - field: Language
+    weight: 0.03
+    matchType: exact_case_insensitive
+
+  - field: Timezone
+    weight: 0.02
+    matchType: exact
+# 全局相似度阈值
+threshold: 0.82
+# H5窗口匹配时间，单位秒
+h5-window-time: 86400
+
